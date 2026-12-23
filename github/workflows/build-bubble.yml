@@ -1,0 +1,92 @@
+name: Build Emberbyte with bubble
+on: workflow_dispatch
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Khaledbahaaeldin/Emberbyte
+          ref: 7aaaae1505b7a54c4665461b87155b4e7cad5a38
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Add the bubble
+        run: |
+          base64 -d <<'END' | tar xz
+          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
+          Rz3qUY96/K7jf/uc2zAAUAAA
+          END
+          base64 -d <<'END' | python3
+          aW1wb3J0IHJlCnA9J2FwcC9zcmMvbWFpbi9BbmRyb2lkTWFuaWZlc3QueG1sJwpzPW9wZW4ocCkucmVhZCgpCnBlcm1zPScnLmpv
+          aW4oZic8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLntufSIvPlxuJyBmb3IgbiBpbiBb
+          J1NZU1RFTV9BTEVSVF9XSU5ET1cnLCdSRUFEX1BIT05FX1NUQVRFJ10gaWYgbiBub3QgaW4gcykKcz1zLnJlcGxhY2UoJzxhcHBs
+          aWNhdGlvbicscGVybXMrJzxhcHBsaWNhdGlvbicsMSkKYWRkPSIiIjxhY3Rpdml0eSBhbmRyb2lkOm5hbWU9ImNvbS5zaW1idWJi
+          bGUuTWFpbiIgYW5kcm9pZDpsYWJlbD0iU0lNIEJ1YmJsZSIgYW5kcm9pZDpleHBvcnRlZD0idHJ1ZSIgYW5kcm9pZDp0YXNrQWZm
+          aW5pdHk9ImNvbS5zaW1idWJibGUiIGFuZHJvaWQ6dGhlbWU9IkBhbmRyb2lkOnN0eWxlL1RoZW1lLkRldmljZURlZmF1bHQiPgo8
+          aW50ZW50LWZpbHRlcj48YWN0aW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5pbnRlbnQuYWN0aW9uLk1BSU4iLz48Y2F0ZWdvcnkg
+          YW5kcm9pZDpuYW1lPSJhbmRyb2lkLmludGVudC5jYXRlZ29yeS5MQVVOQ0hFUiIvPjwvaW50ZW50LWZpbHRlcj48L2FjdGl2aXR5
+          Pgo8c2VydmljZSBhbmRyb2lkOm5hbWU9ImNvbS5zaW1idWJibGUuQnViYmxlIiBhbmRyb2lkOmV4cG9ydGVkPSJmYWxzZSIgYW5k
+          cm9pZDpmb3JlZ3JvdW5kU2VydmljZVR5cGU9InNwZWNpYWxVc2UiPgo8cHJvcGVydHkgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLmFw
+          cC5QUk9QRVJUWV9TUEVDSUFMX1VTRV9GR1NfU1VCVFlQRSIgYW5kcm9pZDp2YWx1ZT0iZGF0YV91c2FnZV9idWJibGUiLz48L3Nl
+          cnZpY2U+CjxyZWNlaXZlciBhbmRyb2lkOm5hbWU9ImNvbS5zaW1idWJibGUuQm9vdCIgYW5kcm9pZDpleHBvcnRlZD0idHJ1ZSI+
+          PGludGVudC1maWx0ZXI+PGFjdGlvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuaW50ZW50LmFjdGlvbi5CT09UX0NPTVBMRVRFRCIv
+          PjwvaW50ZW50LWZpbHRlcj48L3JlY2VpdmVyPgoiIiIKcz1zLnJlcGxhY2UoJzwvYXBwbGljYXRpb24+JyxhZGQrJzwvYXBwbGlj
+          YXRpb24+JykKb3BlbihwLCd3Jykud3JpdGUocykK
+          END
+      - name: Build
+        run: ./gradlew :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Emberbyte-Bubble-APK
+          path: app/build/outputs/apk/**/*.apk
