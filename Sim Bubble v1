@@ -1,0 +1,420 @@
+name: Build SIM Bubble
+on: workflow_dispatch
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Write the app
+        run: |
+          mkdir -p app/src/main/java/com/simbubble app/src/main/res/drawable
+          cat > settings.gradle <<'END'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "SimBubble"
+          include ":app"
+          END
+          cat > app/build.gradle <<'END'
+          plugins { id "com.android.application" version "8.7.3" }
+          android {
+            namespace "com.simbubble"
+            compileSdk 35
+            defaultConfig { applicationId "com.simbubble.app"; minSdk 29; targetSdk 34; versionCode 1; versionName "1.0" }
+            compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+          }
+          END
+          cat > app/src/main/AndroidManifest.xml <<'END'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+          <uses-permission android:name="android.permission.READ_PHONE_STATE"/>
+          <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+          <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+          <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+          <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+          <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+          <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
+          <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
+          <application android:label="SIM Bubble" android:icon="@drawable/icon">
+          <activity android:name="com.simbubble.Main" android:exported="true" android:theme="@android:style/Theme.DeviceDefault.DayNight">
+          <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+          <service android:name="com.simbubble.Bubble" android:exported="false" android:foregroundServiceType="specialUse">
+          <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="data_usage_bubble"/></service>
+          <receiver android:name="com.simbubble.Boot" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver>
+          </application>
+          </manifest>
+          END
+          cat > app/src/main/res/drawable/icon.xml <<'END'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+          <path android:fillColor="#6750A4" android:pathData="M24,2a22,22 0,1 0,0.1 0z"/>
+          <path android:fillColor="#FFFFFF" android:pathData="M15,32V20l5,-6 5,6h-3v12zM29,16h4v12h3l-5,6 -5,-6h3z"/>
+          </vector>
+          END
+          cat > app/src/main/java/com/simbubble/Data.java <<'END'
+          package com.simbubble;
+          import android.content.*;
+          import android.telephony.*;
+          import java.text.SimpleDateFormat;
+          import java.util.*;
+          class Data {
+            static SharedPreferences prefs(Context c) { return c.getSharedPreferences("usage", 0); }
+            static String day() { return new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date()); }
+            static String month() { return day().substring(0, 6); }
+            /** The SIM currently carrying mobile data, or -1. */
+            static int activeSim() {
+              for (String m : new String[]{"getActiveDataSubscriptionId", "getDefaultDataSubscriptionId"}) {
+                try { int id = (Integer) SubscriptionManager.class.getMethod(m).invoke(null); if (id >= 0) return id; }
+                catch (Exception e) { }
+              }
+              return -1;
+            }
+            /** Reads SIM names and remembers them. Needs the Phone permission. */
+            static List<Integer> sims(Context c) {
+              List<Integer> ids = new ArrayList<Integer>();
+              try {
+                List<SubscriptionInfo> l = SubscriptionManager.from(c).getActiveSubscriptionInfoList();
+                if (l != null) for (SubscriptionInfo s : l) {
+                  ids.add(s.getSubscriptionId());
+                  prefs(c).edit().putString("n" + s.getSubscriptionId(), "SIM " + (s.getSimSlotIndex() + 1) + " " + s.getDisplayName()).apply();
+                }
+              } catch (SecurityException e) { }
+              return ids;
+            }
+            static String name(Context c, int id) { return prefs(c).getString("n" + id, id < 0 ? "Unknown SIM" : "SIM #" + id); }
+            static long today(Context c, Object id) { return prefs(c).getLong("d" + day() + "_" + id, 0); }
+            static long monthly(Context c, Object id) { return prefs(c).getLong("m" + month() + "_" + id, 0); }
+            static void add(Context c, Object id, long bytes) {
+              if (bytes <= 0) return;
+              prefs(c).edit().putLong("d" + day() + "_" + id, today(c, id) + bytes)
+                .putLong("m" + month() + "_" + id, monthly(c, id) + bytes).apply();
+            }
+            static String size(long b) {
+              if (b < 1024) return b + " B";
+              if (b < 1048576) return b / 1024 + " KB";
+              if (b < 1073741824) return String.format(Locale.US, "%.1f MB", b / 1048576.0);
+              return String.format(Locale.US, "%.2f GB", b / 1073741824.0);
+            }
+            static String report(Context c) {
+              List<Integer> ids = sims(c);
+              int active = activeSim();
+              StringBuilder s = new StringBuilder();
+              if (ids.isEmpty()) ids.add(active);
+              for (int id : ids)
+                s.append(id == active ? "● " : "○ ").append(name(c, id)).append("\n   Today ").append(size(today(c, id)))
+                 .append("\n   Month ").append(size(monthly(c, id))).append("\n");
+              s.append("Wi-Fi / other\n   Today ").append(size(today(c, "wifi"))).append("\n   Month ").append(size(monthly(c, "wifi")));
+              return s.toString();
+            }
+          }
+          END
+          cat > app/src/main/java/com/simbubble/Boot.java <<'END'
+          package com.simbubble;
+          import android.content.*;
+          public class Boot extends BroadcastReceiver {
+            public void onReceive(Context c, Intent i) {
+              if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) && Data.prefs(c).getBoolean("on", false)) Main.startBubble(c);
+            }
+          }
+          END
+          cat > app/src/main/java/com/simbubble/Style.java <<'END'
+          package com.simbubble;
+          import android.content.Context;
+          import android.content.res.ColorStateList;
+          import android.content.res.Configuration;
+          import android.graphics.Typeface;
+          import android.graphics.drawable.GradientDrawable;
+          import android.graphics.drawable.RippleDrawable;
+          import android.os.Build;
+          import android.view.MotionEvent;
+          import android.view.View;
+          import android.widget.Button;
+
+          /** Material 3 Expressive look: wallpaper colours, big round shapes, springy presses. */
+          class Style {
+            static int dp(Context c, int v) { return (int) (v * c.getResources().getDisplayMetrics().density); }
+            static boolean dark(Context c) {
+              return (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+            }
+            static int primary(Context c) {
+              if (Build.VERSION.SDK_INT >= 31) return c.getColor(dark(c) ? android.R.color.system_accent1_200 : android.R.color.system_accent1_600);
+              return dark(c) ? 0xFFD0BCFF : 0xFF6750A4;
+            }
+            static int tertiary(Context c) {
+              if (Build.VERSION.SDK_INT >= 31) return c.getColor(dark(c) ? android.R.color.system_accent3_200 : android.R.color.system_accent3_600);
+              return dark(c) ? 0xFFEFB8C8 : 0xFF7D5260;
+            }
+            static int onColor(Context c) { return dark(c) ? 0xFF1D1B20 : 0xFFFFFFFF; }
+            static GradientDrawable shape(Context c, int color, int radius) {
+              GradientDrawable g = new GradientDrawable();
+              g.setColor(color);
+              g.setCornerRadius(dp(c, radius));
+              return g;
+            }
+            static void button(Button b) {
+              Context c = b.getContext();
+              b.setAllCaps(false);
+              b.setTextSize(16);
+              b.setTextColor(onColor(c));
+              b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+              b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x40FFFFFF), shape(c, primary(c), 32), null));
+              b.setPadding(dp(c, 24), dp(c, 16), dp(c, 24), dp(c, 16));
+              b.setStateListAnimator(null);
+              b.setOnTouchListener(new View.OnTouchListener() {
+                public boolean onTouch(View v, MotionEvent e) {
+                  float to = e.getAction() == MotionEvent.ACTION_DOWN || e.getAction() == MotionEvent.ACTION_MOVE ? 0.94f : 1f;
+                  v.animate().scaleX(to).scaleY(to).setDuration(120).start();
+                  return false;
+                }
+              });
+            }
+          }
+          END
+          cat > app/src/main/java/com/simbubble/Main.java <<'END'
+          package com.simbubble;
+          import android.app.*;
+          import android.content.*;
+          import android.net.Uri;
+          import android.os.*;
+          import android.provider.Settings;
+          import android.view.View;
+          import android.widget.*;
+
+          public class Main extends Activity {
+            TextView report; final Handler h = new Handler();
+            final Runnable refresh = new Runnable() { public void run() { report.setText(Data.report(Main.this)); h.postDelayed(this, 1000); } };
+
+            static void startBubble(Context c) {
+              Intent i = new Intent(c, Bubble.class);
+              if (Build.VERSION.SDK_INT >= 26) try { Context.class.getMethod("startForegroundService", Intent.class).invoke(c, i); }
+                catch (Exception e) { Toast.makeText(c, "Could not start bubble", 1).show(); }
+              else c.startService(i);
+            }
+
+            protected void onCreate(Bundle b) {
+              super.onCreate(b);
+              LinearLayout box = new LinearLayout(this);
+              box.setOrientation(1); box.setPadding(48, 96, 48, 96);
+              button(box, "1. Allow Phone and notifications", new View.OnClickListener() { public void onClick(View v) {
+                requestPermissions(new String[]{"android.permission.READ_PHONE_STATE", "android.permission.POST_NOTIFICATIONS"}, 1); }});
+              button(box, "2. Allow display over other apps", new View.OnClickListener() { public void onClick(View v) {
+                startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()))); }});
+              button(box, "3. Allow usage access (app usage)", new View.OnClickListener() { public void onClick(View v) {
+                startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)); }});
+              button(box, "Set daily limit", new View.OnClickListener() { public void onClick(View v) { askLimit(); }});
+              button(box, "4. Start bubble", new View.OnClickListener() { public void onClick(View v) {
+                if (!Settings.canDrawOverlays(Main.this)) { Toast.makeText(Main.this, "Do step 2 first", 1).show(); return; }
+                Data.prefs(Main.this).edit().putBoolean("on", true).apply(); startBubble(Main.this); }});
+              button(box, "Stop bubble", new View.OnClickListener() { public void onClick(View v) {
+                Data.prefs(Main.this).edit().putBoolean("on", false).apply(); stopService(new Intent(Main.this, Bubble.class)); }});
+              report = new TextView(this); report.setTextSize(18);
+              int pad = Style.dp(this, 24); report.setPadding(pad, pad, pad, pad);
+              report.setBackground(Style.shape(this, (Style.primary(this) & 0x00FFFFFF) | 0x22000000, 28)); box.addView(report);
+              ScrollView s = new ScrollView(this); s.addView(box); setContentView(s);
+            }
+            void askLimit() {
+              final EditText input = new EditText(this);
+              input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+              input.setHint("MB per day, 0 = off");
+              new AlertDialog.Builder(this).setTitle("Daily limit per SIM (MB)").setView(input)
+                .setPositiveButton("Save", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                  long mb = 0;
+                  try { mb = Long.parseLong(input.getText().toString()); } catch (NumberFormatException e) { }
+                  SharedPreferences.Editor edit = Data.prefs(Main.this).edit().putLong("limit", mb * 1048576);
+                  for (String k : Data.prefs(Main.this).getAll().keySet()) if (k.startsWith("warned")) edit.remove(k);
+                  edit.apply();
+                  Toast.makeText(Main.this, mb > 0 ? "Limit set: " + mb + " MB" : "Limit off", Toast.LENGTH_SHORT).show();
+                }}).setNegativeButton("Cancel", null).show();
+            }
+            void button(LinearLayout box, String text, View.OnClickListener l) {
+              Button x = new Button(this); x.setText(text); x.setOnClickListener(l); Style.button(x);
+              LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+              p.setMargins(0, 0, 0, Style.dp(this, 12)); box.addView(x, p);
+            }
+            protected void onResume() { super.onResume(); h.post(refresh); }
+            protected void onPause() { super.onPause(); h.removeCallbacks(refresh); }
+          }
+          END
+          cat > app/src/main/java/com/simbubble/Bubble.java <<'END'
+          package com.simbubble;
+          import android.app.*;
+          import android.content.*;
+          import android.graphics.*;
+          import android.graphics.drawable.GradientDrawable;
+          import android.net.TrafficStats;
+          import android.os.*;
+          import android.provider.Settings;
+          import android.view.*;
+          import android.widget.TextView;
+
+          public class Bubble extends Service {
+            WindowManager wm; TextView view; WindowManager.LayoutParams lp;
+            final Handler handler = new Handler(Looper.getMainLooper());
+            long lastMobile, lastTotal, lastTime; int sim; boolean expanded; String speed = "0 B", app = ""; int ticks;
+
+            static long mobile() { return TrafficStats.getMobileRxBytes() + TrafficStats.getMobileTxBytes(); }
+            static long total() { return TrafficStats.getTotalRxBytes() + TrafficStats.getTotalTxBytes(); }
+
+            final Runnable tick = new Runnable() { public void run() {
+              long m = mobile(), t = total(), now = SystemClock.elapsedRealtime();
+              long dm = Math.max(0, m - lastMobile), dt = Math.max(0, t - lastTotal);
+              // Bytes since the last tick belong to the SIM that was active during it
+              Data.add(Bubble.this, sim, dm);
+              Data.add(Bubble.this, "wifi", dt - dm);
+              speed = Data.size(dt * 1000 / Math.max(1, now - lastTime));
+              lastMobile = m; lastTotal = t; lastTime = now;
+              int current = Data.activeSim();
+              if (current != sim) { sim = current; Data.sims(Bubble.this); }
+              checkSim(current);
+              Extra.checkLimit(Bubble.this, current);
+              if (ticks++ % 3 == 0) app = Extra.currentApp(Bubble.this);
+              draw();
+              handler.postDelayed(this, 1000);
+            }};
+
+            void checkSim(int current) {
+              if (current < 0) return;
+              int last = Data.prefs(this).getInt("last", -1);
+              if (current == last) return;
+              Data.prefs(this).edit().putInt("last", current).apply();
+              if (last < 0) return;
+              Data.sims(this);
+              NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+              nm.createNotificationChannel(new NotificationChannel("sim", "SIM changed", NotificationManager.IMPORTANCE_HIGH));
+              nm.notify(2, new Notification.Builder(this, "sim").setSmallIcon(android.R.drawable.stat_sys_warning)
+                .setContentTitle("Mobile data SIM changed").setContentText("Now counting for " + Data.name(this, current))
+                .setAutoCancel(true).build());
+            }
+
+            void draw() {
+              if (view == null) return;
+              view.setBackground(Style.shape(this, sim % 2 == 0 ? Style.primary(this) : Style.tertiary(this), expanded ? 28 : 40));
+              view.setTextColor(Style.onColor(this));
+              view.setText(expanded ? Data.report(this) + "\n\n" + speed + "/s  (tap to close)"
+                : Data.name(this, sim) + "\n" + Data.size(Data.today(this, sim)) + "\n" + speed + "/s" + (app.length() > 0 ? "\n" + app : ""));
+            }
+
+            public IBinder onBind(Intent i) { return null; }
+
+            public int onStartCommand(Intent i, int flags, int id) {
+              if (i != null && "stop".equals(i.getAction())) {
+                Data.prefs(this).edit().putBoolean("on", false).apply();
+                stopSelf(); return START_NOT_STICKY;
+              }
+              startForeground(1, notification());
+              if (!Settings.canDrawOverlays(this)) { stopSelf(); return START_NOT_STICKY; }
+              if (view == null) {
+                Data.sims(this);
+                sim = Data.activeSim(); lastMobile = mobile(); lastTotal = total(); lastTime = SystemClock.elapsedRealtime();
+                addBubble();
+                handler.post(tick);
+              }
+              return START_STICKY;
+            }
+
+            Notification notification() {
+              Notification.Builder b = new Notification.Builder(this);
+              if (Build.VERSION.SDK_INT >= 26) try {
+                Class<?> ch = Class.forName("android.app.NotificationChannel");
+                Object o = ch.getConstructor(String.class, CharSequence.class, int.class).newInstance("run", "Bubble running", 2);
+                NotificationManager.class.getMethod("createNotificationChannel", ch).invoke(getSystemService(NOTIFICATION_SERVICE), o);
+                Notification.Builder.class.getMethod("setChannelId", String.class).invoke(b, "run");
+              } catch (Exception e) { throw new RuntimeException(e); }
+              PendingIntent stop = PendingIntent.getService(this, 0, new Intent(this, Bubble.class).setAction("stop"), 0x04000000);
+              return b.setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("SIM Bubble is counting data")
+                .addAction(0, "Stop", stop).build();
+            }
+
+            void addBubble() {
+              wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+              view = new TextView(this);
+              view.setTextSize(13); view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+              view.setPadding(Style.dp(this, 16), Style.dp(this, 12), Style.dp(this, 16), Style.dp(this, 12)); view.setGravity(Gravity.CENTER);
+              lp = new WindowManager.LayoutParams(-2, -2,
+                Build.VERSION.SDK_INT >= 26 ? 2038 : WindowManager.LayoutParams.TYPE_PHONE,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
+              lp.gravity = Gravity.TOP | Gravity.LEFT;
+              lp.x = Data.prefs(this).getInt("x", 20); lp.y = Data.prefs(this).getInt("y", 200);
+              view.setOnTouchListener(new View.OnTouchListener() {
+                float downX, downY; int startX, startY; boolean moved;
+                public boolean onTouch(View v, MotionEvent e) {
+                  float dx = e.getRawX() - downX, dy = e.getRawY() - downY;
+                  if (e.getAction() == MotionEvent.ACTION_DOWN) {
+                    downX = e.getRawX(); downY = e.getRawY(); startX = lp.x; startY = lp.y; moved = false;
+                  } else if (e.getAction() == MotionEvent.ACTION_MOVE) {
+                    if (Math.abs(dx) + Math.abs(dy) > 20) moved = true;
+                    if (moved) { lp.x = startX + (int) dx; lp.y = startY + (int) dy; wm.updateViewLayout(view, lp); }
+                  } else if (e.getAction() == MotionEvent.ACTION_UP) {
+                    if (moved) Data.prefs(Bubble.this).edit().putInt("x", lp.x).putInt("y", lp.y).apply();
+                    else { expanded = !expanded; draw(); }
+                  }
+                  return true;
+                }
+              });
+              wm.addView(view, lp);
+            }
+
+            public void onDestroy() {
+              handler.removeCallbacks(tick);
+              if (view != null) wm.removeView(view);
+              view = null;
+            }
+          }
+          END
+          cat > app/src/main/java/com/simbubble/Extra.java <<'END'
+          package com.simbubble;
+          import android.app.*;
+          import android.app.usage.*;
+          import android.content.Context;
+          import android.content.pm.PackageManager;
+          import android.net.ConnectivityManager;
+          import java.util.Calendar;
+
+          /** Datally-style extras: data used by the app on screen, and a daily limit warning. */
+          class Extra {
+            static String lastPackage = "";
+
+            /** For example "YouTube 12.0 MB", or "" without Usage access. */
+            static String currentApp(Context c) {
+              try {
+                long now = System.currentTimeMillis();
+                UsageEvents events = ((UsageStatsManager) c.getSystemService(Context.USAGE_STATS_SERVICE)).queryEvents(now - 3600000, now);
+                UsageEvents.Event e = new UsageEvents.Event();
+                while (events.getNextEvent(e)) if (e.getEventType() == 1) lastPackage = e.getPackageName();
+                if (lastPackage.length() == 0) return "";
+                PackageManager pm = c.getPackageManager();
+                int uid = pm.getApplicationInfo(lastPackage, 0).uid;
+                Calendar day = Calendar.getInstance();
+                day.set(Calendar.HOUR_OF_DAY, 0); day.set(Calendar.MINUTE, 0); day.set(Calendar.SECOND, 0);
+                NetworkStats stats = ((NetworkStatsManager) c.getSystemService(Context.NETWORK_STATS_SERVICE))
+                  .queryDetailsForUid(ConnectivityManager.TYPE_MOBILE, null, day.getTimeInMillis(), now, uid);
+                NetworkStats.Bucket bucket = new NetworkStats.Bucket();
+                long sum = 0;
+                while (stats.hasNextBucket()) { stats.getNextBucket(bucket); sum += bucket.getRxBytes() + bucket.getTxBytes(); }
+                stats.close();
+                return pm.getApplicationLabel(pm.getApplicationInfo(lastPackage, 0)) + " " + Data.size(sum);
+              } catch (Exception e) { return ""; }
+            }
+
+            static void checkLimit(Context c, int sim) {
+              long limit = Data.prefs(c).getLong("limit", 0);
+              String key = "warned" + Data.day() + "_" + sim;
+              if (limit <= 0 || sim < 0 || Data.today(c, sim) < limit || Data.prefs(c).getBoolean(key, false)) return;
+              Data.prefs(c).edit().putBoolean(key, true).apply();
+              NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+              nm.createNotificationChannel(new NotificationChannel("limit", "Daily limit", NotificationManager.IMPORTANCE_HIGH));
+              nm.notify(3, new Notification.Builder(c, "limit").setSmallIcon(android.R.drawable.stat_sys_warning)
+                .setContentTitle("Daily data limit reached").setContentText(Data.name(c, sim) + " used " + Data.size(Data.today(c, sim)))
+                .setAutoCancel(true).build());
+            }
+          }
+          END
+      - name: Build
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SIM-Bubble-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
