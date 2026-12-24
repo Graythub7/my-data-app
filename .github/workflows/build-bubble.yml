@@ -14,76 +14,303 @@ jobs:
           java-version: 17
       - name: Add the bubble
         run: |
-          base64 -d <<'END' | tar xz
-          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
-          Rz3qUY96/K7jf/uc2zAAUAAA
+          mkdir -p app/src/main/java/com/simbubble
+          cat > app/src/main/java/com/simbubble/Boot.java <<'END'
+          package com.simbubble;
+          import android.content.*;
+          public class Boot extends BroadcastReceiver {
+            public void onReceive(Context c, Intent i) {
+              if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) && Data.prefs(c).getBoolean("on", false)) Main.startBubble(c);
+            }
+          }
           END
-          base64 -d <<'END' | python3
-          aW1wb3J0IHJlCnA9J2FwcC9zcmMvbWFpbi9BbmRyb2lkTWFuaWZlc3QueG1sJwpzPW9wZW4ocCkucmVhZCgpCnBlcm1zPScnLmpv
-          aW4oZic8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLntufSIvPlxuJyBmb3IgbiBpbiBb
-          J1NZU1RFTV9BTEVSVF9XSU5ET1cnLCdSRUFEX1BIT05FX1NUQVRFJ10gaWYgbiBub3QgaW4gcykKcz1zLnJlcGxhY2UoJzxhcHBs
-          aWNhdGlvbicscGVybXMrJzxhcHBsaWNhdGlvbicsMSkKYWRkPSIiIjxhY3Rpdml0eSBhbmRyb2lkOm5hbWU9ImNvbS5zaW1idWJi
-          bGUuTWFpbiIgYW5kcm9pZDpsYWJlbD0iU0lNIEJ1YmJsZSIgYW5kcm9pZDpleHBvcnRlZD0idHJ1ZSIgYW5kcm9pZDp0YXNrQWZm
-          aW5pdHk9ImNvbS5zaW1idWJibGUiIGFuZHJvaWQ6dGhlbWU9IkBhbmRyb2lkOnN0eWxlL1RoZW1lLkRldmljZURlZmF1bHQiPgo8
-          aW50ZW50LWZpbHRlcj48YWN0aW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5pbnRlbnQuYWN0aW9uLk1BSU4iLz48Y2F0ZWdvcnkg
-          YW5kcm9pZDpuYW1lPSJhbmRyb2lkLmludGVudC5jYXRlZ29yeS5MQVVOQ0hFUiIvPjwvaW50ZW50LWZpbHRlcj48L2FjdGl2aXR5
-          Pgo8c2VydmljZSBhbmRyb2lkOm5hbWU9ImNvbS5zaW1idWJibGUuQnViYmxlIiBhbmRyb2lkOmV4cG9ydGVkPSJmYWxzZSIgYW5k
-          cm9pZDpmb3JlZ3JvdW5kU2VydmljZVR5cGU9InNwZWNpYWxVc2UiPgo8cHJvcGVydHkgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLmFw
-          cC5QUk9QRVJUWV9TUEVDSUFMX1VTRV9GR1NfU1VCVFlQRSIgYW5kcm9pZDp2YWx1ZT0iZGF0YV91c2FnZV9idWJibGUiLz48L3Nl
-          cnZpY2U+CjxyZWNlaXZlciBhbmRyb2lkOm5hbWU9ImNvbS5zaW1idWJibGUuQm9vdCIgYW5kcm9pZDpleHBvcnRlZD0idHJ1ZSI+
-          PGludGVudC1maWx0ZXI+PGFjdGlvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuaW50ZW50LmFjdGlvbi5CT09UX0NPTVBMRVRFRCIv
-          PjwvaW50ZW50LWZpbHRlcj48L3JlY2VpdmVyPgoiIiIKcz1zLnJlcGxhY2UoJzwvYXBwbGljYXRpb24+JyxhZGQrJzwvYXBwbGlj
-          YXRpb24+JykKb3BlbihwLCd3Jykud3JpdGUocykK
+          cat > app/src/main/java/com/simbubble/Data.java <<'END'
+          package com.simbubble;
+          import android.content.*;
+          import android.telephony.*;
+          import java.text.SimpleDateFormat;
+          import java.util.*;
+          class Data {
+            static SharedPreferences prefs(Context c) { return c.getSharedPreferences("usage", 0); }
+            static String day() { return new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date()); }
+            static String month() { return day().substring(0, 6); }
+            /** The SIM currently carrying mobile data, or -1. */
+            static int activeSim() {
+              for (String m : new String[]{"getActiveDataSubscriptionId", "getDefaultDataSubscriptionId"}) {
+                try { int id = (Integer) SubscriptionManager.class.getMethod(m).invoke(null); if (id >= 0) return id; }
+                catch (Exception e) { }
+              }
+              return -1;
+            }
+            /** Reads SIM names and remembers them. Needs the Phone permission. */
+            static List<Integer> sims(Context c) {
+              List<Integer> ids = new ArrayList<Integer>();
+              try {
+                List<SubscriptionInfo> l = SubscriptionManager.from(c).getActiveSubscriptionInfoList();
+                if (l != null) for (SubscriptionInfo s : l) {
+                  ids.add(s.getSubscriptionId());
+                  prefs(c).edit().putString("n" + s.getSubscriptionId(), "SIM " + (s.getSimSlotIndex() + 1) + " " + s.getDisplayName()).apply();
+                }
+              } catch (SecurityException e) { }
+              return ids;
+            }
+            static String name(Context c, int id) { return prefs(c).getString("n" + id, id < 0 ? "Unknown SIM" : "SIM #" + id); }
+            static long today(Context c, Object id) { return prefs(c).getLong("d" + day() + "_" + id, 0); }
+            static long monthly(Context c, Object id) { return prefs(c).getLong("m" + month() + "_" + id, 0); }
+            static void add(Context c, Object id, long bytes) {
+              if (bytes <= 0) return;
+              prefs(c).edit().putLong("d" + day() + "_" + id, today(c, id) + bytes)
+                .putLong("m" + month() + "_" + id, monthly(c, id) + bytes).apply();
+            }
+            static String size(long b) {
+              if (b < 1024) return b + " B";
+              if (b < 1048576) return b / 1024 + " KB";
+              if (b < 1073741824) return String.format(Locale.US, "%.1f MB", b / 1048576.0);
+              return String.format(Locale.US, "%.2f GB", b / 1073741824.0);
+            }
+            static String report(Context c) {
+              List<Integer> ids = sims(c);
+              int active = activeSim();
+              StringBuilder s = new StringBuilder();
+              if (ids.isEmpty()) ids.add(active);
+              for (int id : ids)
+                s.append(id == active ? "● " : "○ ").append(name(c, id)).append("\n   Today ").append(size(today(c, id)))
+                 .append("\n   Month ").append(size(monthly(c, id))).append("\n");
+              s.append("Wi-Fi / other\n   Today ").append(size(today(c, "wifi"))).append("\n   Month ").append(size(monthly(c, "wifi")));
+              return s.toString();
+            }
+          }
           END
+          cat > app/src/main/java/com/simbubble/Bubble.java <<'END'
+          package com.simbubble;
+          import android.app.*;
+          import android.content.*;
+          import android.graphics.*;
+          import android.graphics.drawable.GradientDrawable;
+          import android.net.TrafficStats;
+          import android.os.*;
+          import android.provider.Settings;
+          import android.view.*;
+          import android.widget.TextView;
+
+          public class Bubble extends Service {
+            WindowManager wm; TextView view; WindowManager.LayoutParams lp;
+            final Handler handler = new Handler(Looper.getMainLooper());
+            long lastMobile, lastTotal, lastTime; int sim; boolean expanded; String speed = "0 B";
+
+            static long mobile() { return TrafficStats.getMobileRxBytes() + TrafficStats.getMobileTxBytes(); }
+            static long total() { return TrafficStats.getTotalRxBytes() + TrafficStats.getTotalTxBytes(); }
+
+            final Runnable tick = new Runnable() { public void run() {
+              long m = mobile(), t = total(), now = SystemClock.elapsedRealtime();
+              long dm = Math.max(0, m - lastMobile), dt = Math.max(0, t - lastTotal);
+              // Bytes since the last tick belong to the SIM that was active during it
+              Data.add(Bubble.this, sim, dm);
+              Data.add(Bubble.this, "wifi", dt - dm);
+              speed = Data.size(dt * 1000 / Math.max(1, now - lastTime));
+              lastMobile = m; lastTotal = t; lastTime = now;
+              int current = Data.activeSim();
+              if (current != sim) { sim = current; Data.sims(Bubble.this); }
+              checkSim(current);
+              draw();
+              handler.postDelayed(this, 1000);
+            }};
+
+            void checkSim(int current) {
+              if (current < 0) return;
+              int last = Data.prefs(this).getInt("last", -1);
+              if (current == last) return;
+              Data.prefs(this).edit().putInt("last", current).apply();
+              if (last < 0) return;
+              Data.sims(this);
+              NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+              nm.createNotificationChannel(new NotificationChannel("sim", "SIM changed", NotificationManager.IMPORTANCE_HIGH));
+              nm.notify(2, new Notification.Builder(this, "sim").setSmallIcon(android.R.drawable.stat_sys_warning)
+                .setContentTitle("Mobile data SIM changed").setContentText("Now counting for " + Data.name(this, current))
+                .setAutoCancel(true).build());
+            }
+
+            void draw() {
+              if (view == null) return;
+              GradientDrawable bg = new GradientDrawable();
+              bg.setColor(Color.parseColor(sim % 2 == 0 ? "#E6006D5B" : "#E61565C0"));
+              bg.setCornerRadius(60);
+              view.setBackground(bg);
+              view.setText(expanded ? Data.report(this) + "\n\n" + speed + "/s  (tap to close)"
+                : Data.name(this, sim) + "\n" + Data.size(Data.today(this, sim)) + "\n" + speed + "/s");
+            }
+
+            public IBinder onBind(Intent i) { return null; }
+
+            public int onStartCommand(Intent i, int flags, int id) {
+              if (i != null && "stop".equals(i.getAction())) {
+                Data.prefs(this).edit().putBoolean("on", false).apply();
+                stopSelf(); return START_NOT_STICKY;
+              }
+              startForeground(1, notification());
+              if (!Settings.canDrawOverlays(this)) { stopSelf(); return START_NOT_STICKY; }
+              if (view == null) {
+                Data.sims(this);
+                sim = Data.activeSim(); lastMobile = mobile(); lastTotal = total(); lastTime = SystemClock.elapsedRealtime();
+                addBubble();
+                handler.post(tick);
+              }
+              return START_STICKY;
+            }
+
+            Notification notification() {
+              Notification.Builder b = new Notification.Builder(this);
+              if (Build.VERSION.SDK_INT >= 26) try {
+                Class<?> ch = Class.forName("android.app.NotificationChannel");
+                Object o = ch.getConstructor(String.class, CharSequence.class, int.class).newInstance("run", "Bubble running", 2);
+                NotificationManager.class.getMethod("createNotificationChannel", ch).invoke(getSystemService(NOTIFICATION_SERVICE), o);
+                Notification.Builder.class.getMethod("setChannelId", String.class).invoke(b, "run");
+              } catch (Exception e) { throw new RuntimeException(e); }
+              PendingIntent stop = PendingIntent.getService(this, 0, new Intent(this, Bubble.class).setAction("stop"), 0x04000000);
+              return b.setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("SIM Bubble is counting data")
+                .addAction(0, "Stop", stop).build();
+            }
+
+            void addBubble() {
+              wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+              view = new TextView(this);
+              view.setTextColor(Color.WHITE); view.setTextSize(12); view.setPadding(30, 20, 30, 20); view.setGravity(Gravity.CENTER);
+              lp = new WindowManager.LayoutParams(-2, -2,
+                Build.VERSION.SDK_INT >= 26 ? 2038 : WindowManager.LayoutParams.TYPE_PHONE,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
+              lp.gravity = Gravity.TOP | Gravity.LEFT;
+              lp.x = Data.prefs(this).getInt("x", 20); lp.y = Data.prefs(this).getInt("y", 200);
+              view.setOnTouchListener(new View.OnTouchListener() {
+                float downX, downY; int startX, startY; boolean moved;
+                public boolean onTouch(View v, MotionEvent e) {
+                  float dx = e.getRawX() - downX, dy = e.getRawY() - downY;
+                  if (e.getAction() == MotionEvent.ACTION_DOWN) {
+                    downX = e.getRawX(); downY = e.getRawY(); startX = lp.x; startY = lp.y; moved = false;
+                  } else if (e.getAction() == MotionEvent.ACTION_MOVE) {
+                    if (Math.abs(dx) + Math.abs(dy) > 20) moved = true;
+                    if (moved) { lp.x = startX + (int) dx; lp.y = startY + (int) dy; wm.updateViewLayout(view, lp); }
+                  } else if (e.getAction() == MotionEvent.ACTION_UP) {
+                    if (moved) Data.prefs(Bubble.this).edit().putInt("x", lp.x).putInt("y", lp.y).apply();
+                    else { expanded = !expanded; draw(); }
+                  }
+                  return true;
+                }
+              });
+              wm.addView(view, lp);
+            }
+
+            public void onDestroy() {
+              handler.removeCallbacks(tick);
+              if (view != null) wm.removeView(view);
+              view = null;
+            }
+          }
+          END
+          cat > app/src/main/java/com/simbubble/Main.java <<'END'
+          package com.simbubble;
+          import android.app.*;
+          import android.content.*;
+          import android.net.Uri;
+          import android.os.*;
+          import android.provider.Settings;
+          import android.view.View;
+          import android.widget.*;
+
+          public class Main extends Activity {
+            TextView report; final Handler h = new Handler();
+            final Runnable refresh = new Runnable() { public void run() { report.setText(Data.report(Main.this)); h.postDelayed(this, 1000); } };
+
+            static void startBubble(Context c) {
+              Intent i = new Intent(c, Bubble.class);
+              if (Build.VERSION.SDK_INT >= 26) try { Context.class.getMethod("startForegroundService", Intent.class).invoke(c, i); }
+                catch (Exception e) { Toast.makeText(c, "Could not start bubble", 1).show(); }
+              else c.startService(i);
+            }
+
+            protected void onCreate(Bundle b) {
+              super.onCreate(b);
+              LinearLayout box = new LinearLayout(this);
+              box.setOrientation(1); box.setPadding(48, 96, 48, 96);
+              button(box, "1. Allow Phone and notifications", new View.OnClickListener() { public void onClick(View v) {
+                requestPermissions(new String[]{"android.permission.READ_PHONE_STATE", "android.permission.POST_NOTIFICATIONS"}, 1); }});
+              button(box, "2. Allow display over other apps", new View.OnClickListener() { public void onClick(View v) {
+                startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()))); }});
+              button(box, "3. Start bubble", new View.OnClickListener() { public void onClick(View v) {
+                if (!Settings.canDrawOverlays(Main.this)) { Toast.makeText(Main.this, "Do step 2 first", 1).show(); return; }
+                Data.prefs(Main.this).edit().putBoolean("on", true).apply(); startBubble(Main.this); }});
+              button(box, "Stop bubble", new View.OnClickListener() { public void onClick(View v) {
+                Data.prefs(Main.this).edit().putBoolean("on", false).apply(); stopService(new Intent(Main.this, Bubble.class)); }});
+              report = new TextView(this); report.setTextSize(18); report.setPadding(0, 40, 0, 40); box.addView(report);
+              ScrollView s = new ScrollView(this); s.addView(box); setContentView(s);
+            }
+            void button(LinearLayout box, String text, View.OnClickListener l) {
+              Button x = new Button(this); x.setText(text); x.setOnClickListener(l); box.addView(x);
+            }
+            protected void onResume() { super.onResume(); h.post(refresh); }
+            protected void onPause() { super.onPause(); h.removeCallbacks(refresh); }
+          }
+          END
+          cat > app/src/main/java/com/simbubble/Hook.java <<'END'
+          package com.simbubble;
+          import android.app.*;
+          import android.content.*;
+          import android.database.Cursor;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.view.*;
+          import android.widget.*;
+
+          /** Puts a Bubble button on Emberbyte's screen. */
+          public class Hook extends ContentProvider {
+            public boolean onCreate() {
+              Application app = (Application) getContext().getApplicationContext();
+              app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
+                public void onActivityResumed(final Activity a) {
+                  if (a.getClass().getName().startsWith("com.simbubble")) return;
+                  View root = a.findViewById(android.R.id.content);
+                  if (root == null || root.findViewWithTag("simbubble") != null) return;
+                  float dp = a.getResources().getDisplayMetrics().density;
+                  Button b = new Button(a);
+                  b.setText("Bubble");
+                  b.setTag("simbubble");
+                  b.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) { a.startActivity(new Intent(a, Main.class)); }
+                  });
+                  FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
+                  p.setMargins(0, 0, (int) (16 * dp), (int) (130 * dp));
+                  a.addContentView(b, p);
+                }
+                public void onActivityCreated(Activity a, Bundle s) { }
+                public void onActivityStarted(Activity a) { }
+                public void onActivityPaused(Activity a) { }
+                public void onActivityStopped(Activity a) { }
+                public void onActivitySaveInstanceState(Activity a, Bundle s) { }
+                public void onActivityDestroyed(Activity a) { }
+              });
+              return true;
+            }
+            public Cursor query(Uri u, String[] p, String s, String[] a, String o) { return null; }
+            public String getType(Uri u) { return null; }
+            public Uri insert(Uri u, ContentValues v) { return null; }
+            public int delete(Uri u, String s, String[] a) { return 0; }
+            public int update(Uri u, ContentValues v, String s, String[] a) { return 0; }
+          }
+          END
+          python3 <<'PY'
+          import re
+          p='app/src/main/AndroidManifest.xml'
+          s=open(p).read()
+          perms=''.join(f'<uses-permission android:name="android.permission.{n}"/>\n' for n in ['SYSTEM_ALERT_WINDOW','READ_PHONE_STATE'] if n not in s)
+          s=s.replace('<application',perms+'<application',1)
+          add="""<activity android:name="com.simbubble.Main" android:label="Bubble" android:exported="false" android:theme="@android:style/Theme.DeviceDefault"/>
+          <provider android:name="com.simbubble.Hook" android:authorities="${applicationId}.simbubblehook" android:exported="false"/>
+          <service android:name="com.simbubble.Bubble" android:exported="false" android:foregroundServiceType="specialUse">
+          <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="data_usage_bubble"/></service>
+          <receiver android:name="com.simbubble.Boot" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver>
+          """
+          s=s.replace('</application>',add+'</application>')
+          open(p,'w').write(s)
+          PY
       - name: Build
         run: ./gradlew :app:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
